@@ -18,7 +18,7 @@ class WypozyczenieTest {
     private static final LocalDate START = LocalDate.of(2026, 12, 1);
 
     private final Wypozyczenie wypozyczenie = new Wypozyczenie(new WypozyczenieId("K-1/1"),
-            new SprzetId("ROW-1"), OkresWypozyczenia.od(START, 3), Pieniadze.zl(150));
+            new SprzetId("ROW-1"), OkresWypozyczenia.od(START, 3), Pieniadze.zl(50), Pieniadze.zl(150));
 
     @Test
     @DisplayName("Nowe wypożyczenie jest aktywne i nie ma daty zwrotu")

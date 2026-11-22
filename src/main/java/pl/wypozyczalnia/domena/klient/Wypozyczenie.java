@@ -15,20 +15,32 @@ import java.util.Optional;
  */
 public class Wypozyczenie implements Encja<WypozyczenieId> {
 
+    /** Za każdy dzień spóźnienia naliczane jest 150% stawki dziennej. */
+    public static final int PROCENT_STAWKI_ZA_DZIEN_SPOZNIENIA = 150;
+
     private final WypozyczenieId id;
     private final SprzetId sprzetId;
     private final OkresWypozyczenia okres;
+    private final Pieniadze stawkaDzienna;
     private final Pieniadze oplata;
     private LocalDate dataZwrotu;
+    private Pieniadze kara = Pieniadze.ZERO;
 
-    Wypozyczenie(WypozyczenieId id, SprzetId sprzetId, OkresWypozyczenia okres, Pieniadze oplata) {
+    Wypozyczenie(WypozyczenieId id, SprzetId sprzetId, OkresWypozyczenia okres,
+                 Pieniadze stawkaDzienna, Pieniadze oplata) {
         this.id = Objects.requireNonNull(id);
         this.sprzetId = Objects.requireNonNull(sprzetId);
         this.okres = Objects.requireNonNull(okres);
+        this.stawkaDzienna = Objects.requireNonNull(stawkaDzienna);
         this.oplata = Objects.requireNonNull(oplata);
     }
 
-    void zakoncz(LocalDate dataZwrotu) {
+    /**
+     * Kończy wypożyczenie i nalicza karę za każdy dzień spóźnienia.
+     *
+     * @return naliczona kara (zero przy zwrocie w terminie)
+     */
+    Pieniadze zakoncz(LocalDate dataZwrotu) {
         if (!czyAktywne()) {
             throw new IllegalStateException("Wypożyczenie " + id + " zostało już zakończone");
         }
@@ -36,6 +48,10 @@ public class Wypozyczenie implements Encja<WypozyczenieId> {
             throw new NieprawidlowyOkres("Data zwrotu nie może być wcześniejsza niż początek wypożyczenia");
         }
         this.dataZwrotu = dataZwrotu;
+        this.kara = stawkaDzienna
+                .razy(okres.dniSpoznienia(dataZwrotu))
+                .procent(PROCENT_STAWKI_ZA_DZIEN_SPOZNIENIA);
+        return kara;
     }
 
     public boolean czyAktywne() {
@@ -55,8 +71,16 @@ public class Wypozyczenie implements Encja<WypozyczenieId> {
         return okres;
     }
 
+    public Pieniadze stawkaDzienna() {
+        return stawkaDzienna;
+    }
+
     public Pieniadze oplata() {
         return oplata;
+    }
+
+    public Pieniadze kara() {
+        return kara;
     }
 
     public Optional<LocalDate> dataZwrotu() {

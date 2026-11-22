@@ -15,7 +15,7 @@ class LimitWypozyczenTest {
     private final OkresWypozyczenia okres = OkresWypozyczenia.od(START, 2);
 
     private void wypozycz(String sprzet) {
-        klient.wypozycz(new SprzetId(sprzet), okres, Pieniadze.zl(100));
+        klient.wypozycz(new SprzetId(sprzet), okres, Pieniadze.zl(50), Pieniadze.zl(100));
     }
 
     @Test

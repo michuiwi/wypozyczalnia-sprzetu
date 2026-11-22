@@ -22,6 +22,7 @@ public class Klient implements Encja<KlientId> {
     private final String imieNazwisko;
     private final Email email;
     private final List<Wypozyczenie> wypozyczenia = new ArrayList<>();
+    private Pieniadze zadluzenie = Pieniadze.ZERO;
 
     public Klient(KlientId id, String imieNazwisko, Email email) {
         this.id = Objects.requireNonNull(id);
@@ -32,13 +33,14 @@ public class Klient implements Encja<KlientId> {
         this.imieNazwisko = imieNazwisko.trim();
     }
 
-    public Wypozyczenie wypozycz(SprzetId sprzetId, OkresWypozyczenia okres, Pieniadze oplata) {
+    public Wypozyczenie wypozycz(SprzetId sprzetId, OkresWypozyczenia okres,
+                                 Pieniadze stawkaDzienna, Pieniadze oplata) {
         if (aktywneWypozyczenia().size() >= LIMIT_AKTYWNYCH_WYPOZYCZEN) {
             throw new PrzekroczonyLimitWypozyczen("Klient " + id + " ma już "
                     + LIMIT_AKTYWNYCH_WYPOZYCZEN + " aktywne wypożyczenia – najpierw zwróć sprzęt");
         }
         WypozyczenieId idWypozyczenia = new WypozyczenieId(id + "/" + (wypozyczenia.size() + 1));
-        Wypozyczenie wypozyczenie = new Wypozyczenie(idWypozyczenia, sprzetId, okres, oplata);
+        Wypozyczenie wypozyczenie = new Wypozyczenie(idWypozyczenia, sprzetId, okres, stawkaDzienna, oplata);
         wypozyczenia.add(wypozyczenie);
         return wypozyczenie;
     }
@@ -49,7 +51,8 @@ public class Klient implements Encja<KlientId> {
                 .findFirst()
                 .orElseThrow(() -> new BrakAktywnegoWypozyczenia(
                         "Klient " + id + " nie ma aktywnego wypożyczenia sprzętu " + sprzetId));
-        wypozyczenie.zakoncz(dataZwrotu);
+        Pieniadze kara = wypozyczenie.zakoncz(dataZwrotu);
+        zadluzenie = zadluzenie.dodaj(kara);
         return wypozyczenie;
     }
 
@@ -76,6 +79,10 @@ public class Klient implements Encja<KlientId> {
 
     public Email email() {
         return email;
+    }
+
+    public Pieniadze zadluzenie() {
+        return zadluzenie;
     }
 
     @Override

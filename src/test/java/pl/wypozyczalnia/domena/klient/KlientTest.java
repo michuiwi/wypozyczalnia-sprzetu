@@ -34,7 +34,7 @@ class KlientTest {
     @Test
     @DisplayName("Wypożyczenie pojawia się na liście aktywnych wypożyczeń klienta")
     void wypozyczenieJestAktywne() {
-        Wypozyczenie w = klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(100));
+        Wypozyczenie w = klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(50), Pieniadze.zl(100));
 
         assertEquals(List.of(w), klient.aktywneWypozyczenia());
         assertEquals(new WypozyczenieId("K-1/1"), w.id());
@@ -43,7 +43,7 @@ class KlientTest {
     @Test
     @DisplayName("Zwrot kończy wypożyczenie danego sprzętu")
     void zwrotKonczyWypozyczenie() {
-        klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(100));
+        klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(50), Pieniadze.zl(100));
 
         klient.zwroc(ROWER, START.plusDays(2));
 
@@ -60,7 +60,7 @@ class KlientTest {
     @Test
     @DisplayName("Lista wypożyczeń zwracana na zewnątrz jest niemodyfikowalna")
     void listaWypozyczenJestKopiaObronna() {
-        klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(100));
+        klient.wypozycz(ROWER, OkresWypozyczenia.od(START, 2), Pieniadze.zl(50), Pieniadze.zl(100));
 
         assertThrows(UnsupportedOperationException.class, () -> klient.wypozyczenia().clear());
         assertThrows(UnsupportedOperationException.class, () -> klient.aktywneWypozyczenia().clear());
