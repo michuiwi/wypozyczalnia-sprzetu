@@ -33,19 +33,30 @@ public class Sprzet implements Encja<SprzetId> {
     }
 
     public void wypozycz() {
+        wymagajStatusu(StatusSprzetu.DOSTEPNY, "wypożyczyć");
         status = StatusSprzetu.WYPOZYCZONY;
     }
 
     public void zwrocSprawny() {
+        wymagajStatusu(StatusSprzetu.WYPOZYCZONY, "zwrócić");
         status = StatusSprzetu.DOSTEPNY;
     }
 
     public void zwrocUszkodzony() {
+        wymagajStatusu(StatusSprzetu.WYPOZYCZONY, "zwrócić");
         status = StatusSprzetu.W_SERWISIE;
     }
 
     public void zakonczSerwis() {
+        wymagajStatusu(StatusSprzetu.W_SERWISIE, "zakończyć serwisu");
         status = StatusSprzetu.DOSTEPNY;
+    }
+
+    private void wymagajStatusu(StatusSprzetu wymagany, String operacja) {
+        if (status != wymagany) {
+            throw new NiedozwolonaZmianaStatusu("Nie można " + operacja + " sprzętu " + id
+                    + " – status: " + status.opis() + ", wymagany: " + wymagany.opis());
+        }
     }
 
     public boolean czyDostepny() {
