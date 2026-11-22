@@ -16,6 +16,8 @@ import java.util.Objects;
  */
 public class Klient implements Encja<KlientId> {
 
+    public static final int LIMIT_AKTYWNYCH_WYPOZYCZEN = 3;
+
     private final KlientId id;
     private final String imieNazwisko;
     private final Email email;
@@ -31,6 +33,10 @@ public class Klient implements Encja<KlientId> {
     }
 
     public Wypozyczenie wypozycz(SprzetId sprzetId, OkresWypozyczenia okres, Pieniadze oplata) {
+        if (aktywneWypozyczenia().size() >= LIMIT_AKTYWNYCH_WYPOZYCZEN) {
+            throw new PrzekroczonyLimitWypozyczen("Klient " + id + " ma już "
+                    + LIMIT_AKTYWNYCH_WYPOZYCZEN + " aktywne wypożyczenia – najpierw zwróć sprzęt");
+        }
         WypozyczenieId idWypozyczenia = new WypozyczenieId(id + "/" + (wypozyczenia.size() + 1));
         Wypozyczenie wypozyczenie = new Wypozyczenie(idWypozyczenia, sprzetId, okres, oplata);
         wypozyczenia.add(wypozyczenie);
