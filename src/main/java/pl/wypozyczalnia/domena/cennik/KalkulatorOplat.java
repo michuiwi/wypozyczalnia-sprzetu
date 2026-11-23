@@ -1,33 +1,33 @@
 package pl.wypozyczalnia.domena.cennik;
 
-import pl.wypozyczalnia.domena.wspolne.Pieniadze;
+import java.util.Comparator;
+import java.util.List;
 
 /**
- * Oblicza opłatę za wypożyczenie na podstawie stawki dziennej i liczby dni.
- * Rabaty się nie sumują – klient dostaje najkorzystniejszy z nich.
+ * Wybiera najkorzystniejszą dla klienta politykę cenową spośród tych,
+ * które dotyczą danego wypożyczenia. Rabaty się nie sumują.
  */
 public class KalkulatorOplat {
 
-    public static final int PROG_STALEGO_KLIENTA = 5;
-    public static final int RABAT_STALEGO_KLIENTA_PROCENT = 10;
-    public static final int PROG_WYPOZYCZENIA_DLUGOTERMINOWEGO = 7;
-    public static final int RABAT_DLUGOTERMINOWY_PROCENT = 15;
+    private final List<PolitykaCenowa> polityki;
 
-    public Pieniadze oblicz(Pieniadze stawkaDzienna, int liczbaDni, long zakonczoneWypozyczeniaKlienta) {
-        Pieniadze cena = stawkaDzienna.razy(liczbaDni);
-        Pieniadze najnizsza = cena;
-        if (zakonczoneWypozyczeniaKlienta >= PROG_STALEGO_KLIENTA) {
-            Pieniadze zRabatem = cena.procent(100 - RABAT_STALEGO_KLIENTA_PROCENT);
-            if (najnizsza.czyWiekszeNiz(zRabatem)) {
-                najnizsza = zRabatem;
-            }
+    public KalkulatorOplat(List<PolitykaCenowa> polityki) {
+        if (polityki.isEmpty()) {
+            throw new IllegalArgumentException("Wymagana jest co najmniej jedna polityka cenowa");
         }
-        if (liczbaDni >= PROG_WYPOZYCZENIA_DLUGOTERMINOWEGO) {
-            Pieniadze zRabatem = cena.procent(100 - RABAT_DLUGOTERMINOWY_PROCENT);
-            if (najnizsza.czyWiekszeNiz(zRabatem)) {
-                najnizsza = zRabatem;
-            }
-        }
-        return najnizsza;
+        this.polityki = List.copyOf(polityki);
+    }
+
+    public static KalkulatorOplat zDomyslnymiPolitykami() {
+        return new KalkulatorOplat(List.of(
+                new CenaStandardowa(), new RabatStalegoKlienta(), new RabatDlugoterminowy()));
+    }
+
+    public Wycena wycen(KontekstCeny kontekst) {
+        return polityki.stream()
+                .filter(polityka -> polityka.czyDotyczy(kontekst))
+                .map(polityka -> new Wycena(polityka.oblicz(kontekst), polityka.nazwa()))
+                .min(Comparator.comparing(Wycena::kwota))
+                .orElseThrow(() -> new IllegalStateException("Żadna polityka cenowa nie objęła wypożyczenia"));
     }
 }
