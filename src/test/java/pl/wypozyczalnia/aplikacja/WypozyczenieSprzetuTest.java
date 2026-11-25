@@ -2,6 +2,7 @@ package pl.wypozyczalnia.aplikacja;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import pl.wypozyczalnia.aplikacja.reguly.RegulyWniosku;
 import pl.wypozyczalnia.domena.cennik.KalkulatorOplat;
 import pl.wypozyczalnia.domena.klient.KlientId;
 import pl.wypozyczalnia.domena.sprzet.NiedozwolonaZmianaStatusu;
@@ -19,7 +20,7 @@ class WypozyczenieSprzetuTest {
 
     private final SrodowiskoTestowe srodowisko = new SrodowiskoTestowe();
     private final WypozyczenieSprzetu wypozyczenie = new WypozyczenieSprzetu(srodowisko.klienci,
-            srodowisko.sprzet, KalkulatorOplat.zDomyslnymiPolitykami(), srodowisko.zegar);
+            srodowisko.sprzet, KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar));
 
     @Test
     @DisplayName("Poprawne wypożyczenie zmienia status sprzętu i nalicza opłatę")

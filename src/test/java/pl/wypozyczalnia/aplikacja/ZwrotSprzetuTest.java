@@ -2,6 +2,7 @@ package pl.wypozyczalnia.aplikacja;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import pl.wypozyczalnia.aplikacja.reguly.RegulyWniosku;
 import pl.wypozyczalnia.domena.cennik.KalkulatorOplat;
 import pl.wypozyczalnia.domena.klient.BrakAktywnegoWypozyczenia;
 import pl.wypozyczalnia.domena.klient.OkresWypozyczenia;
@@ -73,7 +74,7 @@ class ZwrotSprzetuTest {
         wypozyczonoRowerNa3Dni(3);
         zwrot.zwroc(ROWER, DZIS, false);
         WypozyczenieSprzetu wypozyczenie = new WypozyczenieSprzetu(srodowisko.klienci, srodowisko.sprzet,
-                KalkulatorOplat.zDomyslnymiPolitykami(), srodowisko.zegar);
+                KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar));
 
         wypozyczenie.wypozycz(JAN, ROWER, DZIS, 1);
 
