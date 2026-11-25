@@ -16,8 +16,7 @@ public class ObslugaSerwisu {
     }
 
     public Sprzet zakonczSerwis(SprzetId sprzetId) {
-        Sprzet egzemplarz = sprzet.znajdz(sprzetId)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma sprzętu " + sprzetId));
+        Sprzet egzemplarz = Wyszukiwanie.wymagaj(sprzet, sprzetId, "sprzętu");
         egzemplarz.zakonczSerwis();
         sprzet.zapisz(egzemplarz);
         return egzemplarz;

@@ -34,7 +34,6 @@ public class PrzegladWypozyczalni {
     }
 
     public Klient klient(KlientId id) {
-        return klienci.znajdz(id)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma klienta " + id));
+        return Wyszukiwanie.wymagaj(klienci, id, "klienta");
     }
 }

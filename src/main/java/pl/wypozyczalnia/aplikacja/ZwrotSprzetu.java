@@ -31,8 +31,7 @@ public class ZwrotSprzetu {
         if (dataZwrotu.isAfter(LocalDate.now(zegar))) {
             throw new NaruszonaRegulaWypozyczenia("Data zwrotu nie może być z przyszłości");
         }
-        Sprzet egzemplarz = sprzet.znajdz(sprzetId)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma sprzętu " + sprzetId));
+        Sprzet egzemplarz = Wyszukiwanie.wymagaj(sprzet, sprzetId, "sprzętu");
         Klient klient = klienci.znajdzWypozyczajacego(sprzetId)
                 .orElseThrow(() -> new BrakAktywnegoWypozyczenia("Sprzęt " + sprzetId + " nie jest wypożyczony"));
 

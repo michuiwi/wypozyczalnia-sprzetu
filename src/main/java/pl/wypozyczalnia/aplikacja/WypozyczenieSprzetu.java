@@ -36,10 +36,8 @@ public class WypozyczenieSprzetu {
 
     public PotwierdzenieWypozyczenia wypozycz(KlientId klientId, SprzetId sprzetId,
                                               LocalDate poczatek, int liczbaDni) {
-        Klient klient = klienci.znajdz(klientId)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma klienta " + klientId));
-        Sprzet egzemplarz = sprzet.znajdz(sprzetId)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma sprzętu " + sprzetId));
+        Klient klient = Wyszukiwanie.wymagaj(klienci, klientId, "klienta");
+        Sprzet egzemplarz = Wyszukiwanie.wymagaj(sprzet, sprzetId, "sprzętu");
         reguly.sprawdz(new WniosekOWypozyczenie(poczatek, liczbaDni, egzemplarz.kategoria()));
         OkresWypozyczenia okres = OkresWypozyczenia.od(poczatek, liczbaDni);
         Wycena wycena = kalkulator.wycen(new KontekstCeny(

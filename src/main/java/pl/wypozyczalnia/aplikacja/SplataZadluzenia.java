@@ -20,8 +20,7 @@ public class SplataZadluzenia {
      * @return zadłużenie pozostałe po wpłacie
      */
     public Pieniadze splac(KlientId klientId, Pieniadze kwota) {
-        Klient klient = klienci.znajdz(klientId)
-                .orElseThrow(() -> new ZasobNieIstnieje("Nie ma klienta " + klientId));
+        Klient klient = Wyszukiwanie.wymagaj(klienci, klientId, "klienta");
         klient.splac(kwota);
         klienci.zapisz(klient);
         return klient.zadluzenie();
