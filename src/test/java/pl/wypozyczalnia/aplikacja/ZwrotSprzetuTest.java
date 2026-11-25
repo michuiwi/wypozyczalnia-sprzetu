@@ -8,6 +8,7 @@ import pl.wypozyczalnia.domena.klient.BrakAktywnegoWypozyczenia;
 import pl.wypozyczalnia.domena.klient.OkresWypozyczenia;
 import pl.wypozyczalnia.domena.sprzet.StatusSprzetu;
 import pl.wypozyczalnia.domena.wspolne.Pieniadze;
+import pl.wypozyczalnia.domena.zdarzenia.NaliczonoKare;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,7 +20,8 @@ import static pl.wypozyczalnia.aplikacja.SrodowiskoTestowe.ROWER;
 class ZwrotSprzetuTest {
 
     private final SrodowiskoTestowe srodowisko = new SrodowiskoTestowe();
-    private final ZwrotSprzetu zwrot = new ZwrotSprzetu(srodowisko.klienci, srodowisko.sprzet, srodowisko.zegar);
+    private final ZwrotSprzetu zwrot = new ZwrotSprzetu(srodowisko.klienci, srodowisko.sprzet, srodowisko.zegar,
+            srodowisko.publikator);
 
     private void wypozyczonoRowerNa3Dni(int dniTemu) {
         srodowisko.jan().wypozycz(ROWER, OkresWypozyczenia.od(DZIS.minusDays(dniTemu), 3),
@@ -37,6 +39,7 @@ class ZwrotSprzetuTest {
         assertEquals(Pieniadze.ZERO, podsumowanie.kara());
         assertEquals(StatusSprzetu.DOSTEPNY, podsumowanie.statusSprzetu());
         assertTrue(srodowisko.jan().aktywneWypozyczenia().isEmpty());
+        assertTrue(srodowisko.zdarzenia.stream().noneMatch(NaliczonoKare.class::isInstance));
     }
 
     @Test
@@ -48,6 +51,7 @@ class ZwrotSprzetuTest {
 
         assertEquals(Pieniadze.zl(150), podsumowanie.kara());
         assertTrue(srodowisko.jan().czyZablokowany());
+        assertTrue(srodowisko.zdarzenia.stream().anyMatch(NaliczonoKare.class::isInstance));
     }
 
     @Test
@@ -74,7 +78,7 @@ class ZwrotSprzetuTest {
         wypozyczonoRowerNa3Dni(3);
         zwrot.zwroc(ROWER, DZIS, false);
         WypozyczenieSprzetu wypozyczenie = new WypozyczenieSprzetu(srodowisko.klienci, srodowisko.sprzet,
-                KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar));
+                KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar), srodowisko.publikator);
 
         wypozyczenie.wypozycz(JAN, ROWER, DZIS, 1);
 

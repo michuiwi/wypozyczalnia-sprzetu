@@ -14,7 +14,7 @@ import static pl.wypozyczalnia.aplikacja.SrodowiskoTestowe.ROWER;
 class ObslugaSerwisuTest {
 
     private final SrodowiskoTestowe srodowisko = new SrodowiskoTestowe();
-    private final ObslugaSerwisu serwis = new ObslugaSerwisu(srodowisko.sprzet);
+    private final ObslugaSerwisu serwis = new ObslugaSerwisu(srodowisko.sprzet, srodowisko.publikator);
 
     @Test
     @DisplayName("Po zakończeniu serwisu sprzęt wraca do puli dostępnych")

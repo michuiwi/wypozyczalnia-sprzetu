@@ -8,6 +8,9 @@ import pl.wypozyczalnia.domena.klient.KlientId;
 import pl.wypozyczalnia.domena.sprzet.NiedozwolonaZmianaStatusu;
 import pl.wypozyczalnia.domena.sprzet.StatusSprzetu;
 import pl.wypozyczalnia.domena.wspolne.Pieniadze;
+import pl.wypozyczalnia.domena.zdarzenia.SprzetWypozyczony;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,7 +23,7 @@ class WypozyczenieSprzetuTest {
 
     private final SrodowiskoTestowe srodowisko = new SrodowiskoTestowe();
     private final WypozyczenieSprzetu wypozyczenie = new WypozyczenieSprzetu(srodowisko.klienci,
-            srodowisko.sprzet, KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar));
+            srodowisko.sprzet, KalkulatorOplat.zDomyslnymiPolitykami(), RegulyWniosku.standardowe(srodowisko.zegar), srodowisko.publikator);
 
     @Test
     @DisplayName("Poprawne wypożyczenie zmienia status sprzętu i nalicza opłatę")
@@ -30,6 +33,8 @@ class WypozyczenieSprzetuTest {
         assertEquals(Pieniadze.zl(150), potwierdzenie.wycena().kwota());
         assertEquals(StatusSprzetu.WYPOZYCZONY, srodowisko.sprzet(ROWER).status());
         assertEquals(1, srodowisko.jan().aktywneWypozyczenia().size());
+        assertEquals(List.of(new SprzetWypozyczony(JAN, ROWER, potwierdzenie.okres(), Pieniadze.zl(150))),
+                srodowisko.zdarzenia);
     }
 
     @Test

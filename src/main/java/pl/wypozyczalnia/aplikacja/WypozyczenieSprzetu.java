@@ -2,6 +2,7 @@ package pl.wypozyczalnia.aplikacja;
 
 import pl.wypozyczalnia.aplikacja.reguly.RegulaWniosku;
 import pl.wypozyczalnia.aplikacja.reguly.WniosekOWypozyczenie;
+import pl.wypozyczalnia.aplikacja.zdarzenia.PublikatorZdarzen;
 import pl.wypozyczalnia.domena.cennik.KalkulatorOplat;
 import pl.wypozyczalnia.domena.cennik.KontekstCeny;
 import pl.wypozyczalnia.domena.cennik.Wycena;
@@ -13,6 +14,7 @@ import pl.wypozyczalnia.domena.klient.Wypozyczenie;
 import pl.wypozyczalnia.domena.sprzet.RepozytoriumSprzetu;
 import pl.wypozyczalnia.domena.sprzet.Sprzet;
 import pl.wypozyczalnia.domena.sprzet.SprzetId;
+import pl.wypozyczalnia.domena.zdarzenia.SprzetWypozyczony;
 
 import java.time.LocalDate;
 
@@ -25,13 +27,16 @@ public class WypozyczenieSprzetu {
     private final RepozytoriumSprzetu sprzet;
     private final KalkulatorOplat kalkulator;
     private final RegulaWniosku reguly;
+    private final PublikatorZdarzen publikator;
 
     public WypozyczenieSprzetu(RepozytoriumKlientow klienci, RepozytoriumSprzetu sprzet,
-                               KalkulatorOplat kalkulator, RegulaWniosku reguly) {
+                               KalkulatorOplat kalkulator, RegulaWniosku reguly,
+                               PublikatorZdarzen publikator) {
         this.klienci = klienci;
         this.sprzet = sprzet;
         this.kalkulator = kalkulator;
         this.reguly = reguly;
+        this.publikator = publikator;
     }
 
     public PotwierdzenieWypozyczenia wypozycz(KlientId klientId, SprzetId sprzetId,
@@ -48,6 +53,7 @@ public class WypozyczenieSprzetu {
         Wypozyczenie wypozyczenie = klient.wypozycz(sprzetId, okres, egzemplarz.stawkaDzienna(), wycena.kwota());
         sprzet.zapisz(egzemplarz);
         klienci.zapisz(klient);
+        publikator.publikuj(new SprzetWypozyczony(klientId, sprzetId, okres, wycena.kwota()));
         return new PotwierdzenieWypozyczenia(wypozyczenie.id(), sprzetId, okres, wycena);
     }
 }
